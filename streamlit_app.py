@@ -10,7 +10,7 @@ st.warning("Your list stays only in this browser session. Download the CSV befor
 if "jobs" not in st.session_state:
     st.session_state.jobs = []
 
-search, tracker, backup = st.tabs(["🔎 Search jobs", "📋 Application tracker", "💾 Backup"])
+search, tracker, profile, backup = st.tabs(["🔎 Search jobs", "📋 Application tracker", "👤 Profile", "💾 Backup"])
 with search:
     keywords = st.text_input("Job title or keywords", "Python Backend Developer")
     location = st.text_input("Location", "Mumbai, Maharashtra")
@@ -51,6 +51,24 @@ with tracker:
                 if st.form_submit_button("Save changes"):
                     job.update({"Status": status, "Notes": notes})
                     st.rerun()
+with profile:
+    st.subheader("Application profile")
+    st.info("Profile entries are stored only in this browser session and are not used to submit applications by this version.")
+    st.warning("This app is publicly accessible. Do not share passwords, OTPs, or sensitive documents.")
+    with st.form("profile_form"):
+        experience = st.number_input("Total experience (years)", min_value=0.0, max_value=60.0, step=0.5)
+        notice = st.number_input("Notice period (days)", min_value=0, max_value=365, step=1)
+        current = st.number_input("Current CTC (INR per year)", min_value=0, step=1000)
+        expected = st.number_input("Expected CTC (INR per year)", min_value=0, step=1000)
+        if st.form_submit_button("Save for this session"):
+            st.session_state.profile = {"experience": experience, "notice": notice, "current": current, "expected": expected}
+            st.success("Saved for this session only.")
+    if "profile" in st.session_state:
+        p = st.session_state.profile
+        st.write(f'Total experience: {p["experience"]} years · Notice: {p["notice"]} days')
+        st.write(f'Current CTC: ₹{p["current"]:,} / year · Expected CTC: ₹{p["expected"]:,} / year')
+        st.caption("Skill-specific experience is separate from total experience and requires verification.")
+
 with backup:
     st.write("Download your list as CSV before leaving. Import it next time to restore your tracker.")
     if st.session_state.jobs:
